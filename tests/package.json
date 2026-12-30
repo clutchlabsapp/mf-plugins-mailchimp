@@ -1,0 +1,15 @@
+{
+  "name": "brevo-plugin-tests",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for the Brevo Lists plugin.",
+  "scripts": {
+    "test": "bddgen && playwright test",
+    "ui": "bddgen && playwright test --ui",
+    "open": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "playwright-bdd": "10.0.0"
+  }
+}
