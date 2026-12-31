@@ -61,7 +61,7 @@ built from it.
 | File | What it does |
 | --- | --- |
 | `features/overview.feature` | The screen and Connections panel before the keys are saved, turning the plugin off, and a volunteer |
-| `features/sync.feature` | The daily job with no keys: one log line, and the screen still warns |
+| `features/sync.feature` | The daily job with no keys or no usable filters: a log line for each, and nothing changes |
 | `steps/mission-flow.ts` | What each sentence does. They suit any plugin |
 | `steps/brevo.ts` | Sentences about this plugin's screen, records and volunteers |
 | `harness/build-image.ts`, `Dockerfile` | Make a MissionFlow image with the plugin installed, turned off |

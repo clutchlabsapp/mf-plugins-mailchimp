@@ -2,8 +2,8 @@
 
 Keeps one Brevo list per Initiative in step with the people who belong to it,
 and ticks MissionFlow's **Do Not Contact** box when Brevo has blocked someone
-from email campaigns. The plugin adds no objects and no fields. It works with
-the built-in **People**, **Initiatives**, and **Participation**, and the
+from email campaigns. The plugin adds one object, **Sync filters**, where an administrator says
+who and what is copied, and no fields. It works with the built-in **People**, **Initiatives**, and **Participation**, and the
 built-in **Do Not Contact** box on a person.
 
 It does what the Constant Contact Lists plugin does, the same way. Brevo, like
@@ -14,6 +14,7 @@ several, so each Initiative gets a list of its own.
 | --- | --- | --- |
 | Connection | `mission-flow-plugin.json` | One API key for `api.brevo.com`, sent in Brevo's `api-key` header, and an optional folder for new lists. Every call goes through the connection, so the key never sits in the plugin's code |
 | Logic | `logic/sync.ts`, `logic/brevo.ts` | Once a day, or when an administrator runs it: for each Initiative, find or make its list, add members who are missing, take off anyone marked **Do Not Contact** or who left, and tick the box for anyone Brevo has blocked |
+| Filters | `objects/syncFilter.json`, `logic/filters.ts` | **Sync filters**: conditions on People and on Initiatives, with the comparisons a view uses. Nothing is copied until there is at least one of each |
 | Screen | `logic/overview.ts` | **Brevo lists**: what the last run did, one row per Initiative, with people taken off for **Do Not Contact** counted apart from people taken off for leaving |
 | Tests | `tests/` | Use the plugin in a real MissionFlow, as staff would. See [its README](tests/README.md) |
 
@@ -26,7 +27,9 @@ several, so each Initiative gets a list of its own.
    every list in a folder: type a folder's ID to use it, or leave the box blank
    to use the first folder in the account. Saving the key asks Brevo whose
    account it belongs to, and the screen shows that account's name.
-4. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
+4. Add at least one People filter and one Initiative filter under
+   **Sync filters**. See [Choosing who and what is copied](#choosing-who-and-what-is-copied).
+5. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
 
 An administrator controls when the job runs, under **Setup › Scheduled
 jobs**. It starts out daily at 02:00 in the organization's time zone.
@@ -35,9 +38,45 @@ jobs**. It starts out daily at 02:00 in the organization's time zone.
 plugin's screen can't start it, because MissionFlow doesn't let screens use
 connections.
 
-Until the key is saved the job makes no calls at all and writes one line in the
-plugin's log: `Brevo is not set up, so nothing was synced`. The screen warns
-instead of showing zeroes.
+Until the key is saved, and the filters are set and make sense, the job makes
+no calls at all. It writes a line in the plugin's log for each missing piece,
+such as `Brevo is not set up, so nothing was synced` or
+`No People filter is set, so nothing was synced`. The screen warns instead of
+showing zeroes.
+
+## Choosing who and what is copied
+
+Each **Sync filter** record is one condition:
+
+| Box | What goes in it |
+| --- | --- |
+| Applies to | **People** narrows who is copied. **Initiatives** narrows which Initiatives get a list |
+| Field | The field's label or API name, as on the record, such as `Email`, or `Type` for a person's type |
+| Operator | The same comparisons a view's filters use: Equals, Contains, Is not blank, Is in the last … days, and the rest |
+| Value | What to compare with. For a picklist, its label, such as `Volunteer`. For a checkbox, `true` or `false`. For Includes, values separated by commas. For the last or next … days, a number. Blank where the operator needs none |
+
+Conditions on the same thing all have to match. For example, to copy
+volunteers with an email, to every Initiative that isn't cancelled:
+
+| Applies to | Field | Operator | Value |
+| --- | --- | --- | --- |
+| People | Type | Equals | Volunteer |
+| People | Email | Is not blank | |
+| Initiatives | Status | Not equal to | Cancelled |
+
+To copy everyone, give People a condition everyone meets, such as
+**Email Is not blank**.
+
+- Only Initiatives the Initiative filters pick get a list. Lists of other
+  Initiatives are left as they are.
+- A person is a member of an Initiative only if they are on it and match the
+  People filters. Anyone else on its list who is in MissionFlow is taken off:
+  people who left are counted as **Off for leaving**, and people outside the
+  People filters as **Off for the People filter**, so a filter that takes off
+  more people than you meant is easy to spot.
+- If any filter can't be used, such as one naming a field that isn't there or
+  comparing a field that isn't a date with today, the job copies nothing and
+  says which filter, rather than copying with the rest.
 
 ## What the job does, one Initiative at a time
 
