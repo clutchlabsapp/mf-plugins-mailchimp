@@ -1,4 +1,5 @@
 import { records, store } from "mission-flow"
+import { type Filters, loadFilters } from "./filters"
 import {
   type Account,
   accountSummary,
@@ -28,13 +29,15 @@ type Entry = {
   added: number
   removed: number
   left: number
+  filtered: number
   flagged: number
   noEmail: number
   note: string
 }
 // `removed` counts people taken off for "Do Not Contact"; `left` counts people
-// taken off because they are no longer members. They are reported apart, so a
-// big number in one is easy to tell from a big number in the other.
+// taken off because they are no longer members; `filtered` counts people taken
+// off because they no longer match the People filter. They are reported apart,
+// so a big number in one is easy to tell from a big number in another.
 
 // Reads every page of a record search, not just the first 200.
 function all(object: string, query: object = {}) {
@@ -51,20 +54,34 @@ function emailOf(person: Person) {
   return (person.data.email || "").trim().toLowerCase()
 }
 
+// The plugin's own object, where an administrator keeps the sync filters.
+const FILTERS = "mcsync__syncFilter"
+
 export function run() {
+  // Nothing is synced until a key is saved and the filters say who and what.
+  // Each missing piece gets a line in the log, and the screen lists them.
   const { account, both } = activeAccount()
-  if (!account) {
-    console.log("Mailchimp is not set up, so nothing was synced")
-    store.set("lastRun", { ready: false, ranAt: new Date().toISOString() })
+  const filters = loadFilters(FILTERS)
+  if (!account) console.log("Mailchimp is not set up, so nothing was synced")
+  for (const problem of filters.problems) console.log(`${problem}, so nothing was synced`)
+  if (!account || filters.problems.length) {
+    store.set("lastRun", { ready: false, keys: Boolean(account), ranAt: new Date().toISOString(), problems: filters.problems })
     return
   }
-  store.set("lastRun", reconcile(account, both))
+  store.set("lastRun", reconcile(account, both, filters))
 }
 
-function reconcile(account: Account, both: boolean) {
+function reconcile(account: Account, both: boolean, filters: Filters) {
   const summary = accountSummary(account)
-  const initiatives = all("initiative", {}).filter((i) => i.data.status !== "cancelled")
+  const initiatives = all("initiative", { filters: filters.initiative })
   const people = all("person", {}) as Person[]
+  // People who match the People filter. Everyone else loses every tag they
+  // have, as if they had left the Initiative.
+  const matching = new Set(all("person", { filters: filters.person }).map((p) => p.id))
+  const outside = new Set<string>()
+  for (const person of people) {
+    if (!matching.has(person.id) && emailOf(person)) outside.add(emailOf(person))
+  }
   const byPersonId = new Map(people.map((p) => [p.id, p]))
   const byEmail = new Map<string, Person>()
   for (const person of people) {
@@ -77,7 +94,7 @@ function reconcile(account: Account, both: boolean) {
     if (row.data.status === "declined") continue
     const initiativeId = row.references.initiative && row.references.initiative.id
     const personId = row.references.person && row.references.person.id
-    if (!initiativeId || !personId || !byPersonId.has(personId)) continue
+    if (!initiativeId || !personId || !matching.has(personId)) continue
     const ids = memberIds.get(initiativeId) || []
     if (!ids.includes(personId)) ids.push(personId)
     memberIds.set(initiativeId, ids)
@@ -89,17 +106,18 @@ function reconcile(account: Account, both: boolean) {
   if (both) {
     problems.push(`Keys are saved in both Mailchimp connections, so only "${account.connection}" was used. Remove the other.`)
   }
-  const totals = { members: 0, added: 0, removed: 0, left: 0, flagged: 0, noEmail: 0 }
+  const totals = { members: 0, added: 0, removed: 0, left: 0, filtered: 0, flagged: 0, noEmail: 0 }
   for (const initiative of initiatives) {
-    const entry = syncInitiative(account, tags, initiative, memberIds.get(initiative.id) || [], byPersonId, byEmail)
+    const entry = syncInitiative(account, tags, initiative, memberIds.get(initiative.id) || [], byPersonId, byEmail, outside)
     lists.push(entry)
     console.log(
-      `${entry.name}: ${entry.members} members, ${entry.added} added, ${entry.removed} marked off, ${entry.left} left the Initiative, ${entry.flagged} marked Do Not Contact`,
+      `${entry.name}: ${entry.members} members, ${entry.added} added, ${entry.removed} marked off, ${entry.left} left the Initiative, ${entry.filtered} outside the People filter, ${entry.flagged} marked Do Not Contact`,
     )
     totals.members += entry.members
     totals.added += entry.added
     totals.removed += entry.removed
     totals.left += entry.left
+    totals.filtered += entry.filtered
     totals.flagged += entry.flagged
     totals.noEmail += entry.noEmail
     if (entry.note) problems.push(`${entry.name}: ${entry.note}`)
@@ -122,6 +140,7 @@ function syncInitiative(
   ids: string[],
   byPersonId: Map<string, Person>,
   byEmail: Map<string, Person>,
+  outside: Set<string>,
 ): Entry {
   const entry: Entry = {
     name: initiative.data.name,
@@ -130,6 +149,7 @@ function syncInitiative(
     added: 0,
     removed: 0,
     left: 0,
+    filtered: 0,
     flagged: 0,
     noEmail: 0,
     note: "",
@@ -179,12 +199,13 @@ function syncInitiative(
     }
   }
 
-  // Take off the tag anyone MissionFlow marks "Do Not Contact", and anyone
-  // who left the Initiative. People who match no one in MissionFlow stay.
+  // Take off the tag anyone MissionFlow marks "Do Not Contact", anyone who
+  // left the Initiative, and anyone outside the People filter. People who
+  // match no one in MissionFlow stay.
   const dropBlocked = Array.from(blocked).filter((email) => tagged.has(email))
-  const dropLeft = Array.from(tagged.keys()).filter(
-    (email) => !memberEmails.has(email) && byEmail.has(email),
-  )
+  const others = Array.from(tagged.keys()).filter((email) => !memberEmails.has(email) && byEmail.has(email))
+  const dropLeft = others.filter((email) => !outside.has(email))
+  const dropFiltered = others.filter((email) => outside.has(email))
 
   // Mailchimp only tags people who are in the audience, so put the new
   // members in it first. Anyone already in it is left as they are.
@@ -206,6 +227,11 @@ function syncInitiative(
   for (let start = 0; start < dropLeft.length; start += BATCH) {
     const result = changeTag(account, tagId, [], dropLeft.slice(start, start + BATCH))
     entry.left += result.removed
+    for (const problem of result.problems) note(entry, problem)
+  }
+  for (let start = 0; start < dropFiltered.length; start += BATCH) {
+    const result = changeTag(account, tagId, [], dropFiltered.slice(start, start + BATCH))
+    entry.filtered += result.removed
     for (const problem of result.problems) note(entry, problem)
   }
 
