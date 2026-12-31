@@ -2,7 +2,8 @@
 
 Keeps one Mailchimp tag per Initiative in step with the people who belong to
 it, and ticks MissionFlow's **Do Not Contact** box when Mailchimp has stopped
-reaching someone. The plugin adds no objects and no fields. It works with the
+reaching someone. The plugin adds one object, **Sync filters**, where an administrator says
+who and what is copied, and no fields. It works with the
 built-in **People**, **Initiatives**, and **Participation**, and the built-in
 **Do Not Contact** box on a person.
 
@@ -19,6 +20,7 @@ tag per Initiative.
 | --- | --- | --- |
 | Connections | `mission-flow-plugin.json` | A Mailchimp API key, its data center, and the audience to use. Every call goes through the connection, so the key never sits in the plugin's code |
 | Logic | `logic/sync.ts`, `logic/mailchimp.ts` | Once a day: for each Initiative, find or make its tag, tag members who are missing, untag anyone marked **Do Not Contact** or who left, and tick the box for anyone Mailchimp shows as unsubscribed, cleaned, or archived |
+| Filters | `objects/syncFilter.json`, `logic/filters.ts` | **Sync filters**: conditions on People and on Initiatives, with the comparisons a view uses. Nothing is copied until there is at least one of each |
 | Screen | `logic/overview.ts` | **Mailchimp tags**: what the last run did, one row per Initiative, with people untagged for **Do Not Contact** counted apart from people untagged for leaving |
 | Tests | `tests/` | Use the plugin in a real MissionFlow, as staff would. See [its README](tests/README.md) |
 
@@ -50,7 +52,9 @@ the others, or, if MissionFlow comes to allow wildcard hosts such as
    Audience ID. Saving asks Mailchimp whose account the key belongs to and the
    audience's name, and the screen shows both, so you can see you're pointed at
    the right place.
-4. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
+4. Add at least one People filter and one Initiative filter under
+   **Sync filters**. See [Choosing who and what is copied](#choosing-who-and-what-is-copied).
+5. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
 
 An administrator controls when the job runs, under **Setup › Scheduled
 jobs**. It starts out daily at 02:00 in the organization's time zone.
@@ -59,9 +63,45 @@ jobs**. It starts out daily at 02:00 in the organization's time zone.
 plugin's screen can't start it, because MissionFlow doesn't let screens use
 connections.
 
-Until a key is saved the job makes no calls at all and writes one line in the
-plugin's log: `Mailchimp is not set up, so nothing was synced`. The screen
-warns instead of showing zeroes.
+Until the key is saved, and the filters are set and make sense, the job makes
+no calls at all. It writes a line in the plugin's log for each missing piece,
+such as `Mailchimp is not set up, so nothing was synced` or
+`No People filter is set, so nothing was synced`. The screen warns instead of
+showing zeroes.
+
+## Choosing who and what is copied
+
+Each **Sync filter** record is one condition:
+
+| Box | What goes in it |
+| --- | --- |
+| Applies to | **People** narrows who is copied. **Initiatives** narrows which Initiatives get a tag |
+| Field | The field's label or API name, as on the record, such as `Email`, or `Type` for a person's type |
+| Operator | The same comparisons a view's filters use: Equals, Contains, Is not blank, Is in the last … days, and the rest |
+| Value | What to compare with. For a picklist, its label, such as `Volunteer`. For a checkbox, `true` or `false`. For Includes, values separated by commas. For the last or next … days, a number. Blank where the operator needs none |
+
+Conditions on the same thing all have to match. For example, to copy
+volunteers with an email, to every Initiative that isn't cancelled:
+
+| Applies to | Field | Operator | Value |
+| --- | --- | --- | --- |
+| People | Type | Equals | Volunteer |
+| People | Email | Is not blank | |
+| Initiatives | Status | Not equal to | Cancelled |
+
+To copy everyone, give People a condition everyone meets, such as
+**Email Is not blank**.
+
+- Only Initiatives the Initiative filters pick get a tag. Tags of other
+  Initiatives are left as they are.
+- A person is a member of an Initiative only if they are on it and match the
+  People filters. Anyone else with its tag who is in MissionFlow is untagged:
+  people who left are counted as **Off for leaving**, and people outside the
+  People filters as **Off for the People filter**, so a filter that takes off
+  more people than you meant is easy to spot.
+- If any filter can't be used, such as one naming a field that isn't there or
+  comparing a field that isn't a date with today, the job copies nothing and
+  says which filter, rather than copying with the rest.
 
 ## What the job does, one Initiative at a time
 
