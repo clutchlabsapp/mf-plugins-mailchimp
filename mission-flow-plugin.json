@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "mcsync",
+  "name": "Mailchimp Tags",
+  "version": "1.0.0",
+  "description": "Keeps one Mailchimp tag per Initiative in step with its members, and ticks \"Do Not Contact\" when Mailchimp has dropped someone.",
+  "author": "MissionFlow",
+  "minMissionFlowVersion": "v2026.12.21",
+  "permissions": [
+    "records.read:initiative",
+    "records.read:participation",
+    "records.read:person",
+    "records.write:person"
+  ],
+  "setup": {
+    "objects": ["objects/syncFilter.json"]
+  },
+  "connections": [
+    {
+      "id": "mc_a",
+      "label": "Mailchimp (data centers us1 to us10)",
+      "hosts": [
+        "us1.api.mailchimp.com",
+        "us2.api.mailchimp.com",
+        "us3.api.mailchimp.com",
+        "us4.api.mailchimp.com",
+        "us5.api.mailchimp.com",
+        "us6.api.mailchimp.com",
+        "us7.api.mailchimp.com",
+        "us8.api.mailchimp.com",
+        "us9.api.mailchimp.com",
+        "us10.api.mailchimp.com"
+      ],
+      "auth": { "kind": "basic", "username": "apiKey", "password": "apiKey" },
+      "fields": [
+        { "key": "apiKey", "label": "API key", "secret": true },
+        {
+          "key": "server",
+          "label": "Data center",
+          "help": "The end of the API key, after the dash, such as us6",
+          "options": ["us1", "us2", "us3", "us4", "us5", "us6", "us7", "us8", "us9", "us10"]
+        },
+        { "key": "audienceId", "label": "Audience ID", "help": "Audience › Settings › Audience name and defaults" }
+      ]
+    },
+    {
+      "id": "mc_b",
+      "label": "Mailchimp (data centers us11 to us20)",
+      "hosts": [
+        "us11.api.mailchimp.com",
+        "us12.api.mailchimp.com",
+        "us13.api.mailchimp.com",
+        "us14.api.mailchimp.com",
+        "us15.api.mailchimp.com",
+        "us16.api.mailchimp.com",
+        "us17.api.mailchimp.com",
+        "us18.api.mailchimp.com",
+        "us19.api.mailchimp.com",
+        "us20.api.mailchimp.com"
+      ],
+      "auth": { "kind": "basic", "username": "apiKey", "password": "apiKey" },
+      "fields": [
+        { "key": "apiKey", "label": "API key", "secret": true },
+        {
+          "key": "server",
+          "label": "Data center",
+          "help": "The end of the API key, after the dash, such as us14",
+          "options": ["us11", "us12", "us13", "us14", "us15", "us16", "us17", "us18", "us19", "us20"]
+        },
+        { "key": "audienceId", "label": "Audience ID", "help": "Audience › Settings › Audience name and defaults" }
+      ]
+    }
+  ],
+  "logic": {
+    "entry": "logic/index.ts",
+    "schedules": [{ "name": "sync", "every": "day" }]
+  },
+  "screens": [
+    { "id": "overview", "title": "Mailchimp tags", "audience": "admins" }
+  ]
+}
