@@ -60,7 +60,7 @@ const FILTERS = "mcsync__syncFilter"
 export function run() {
   // Nothing is synced until a key is saved and the filters say who and what.
   // Each missing piece gets a line in the log, and the screen lists them.
-  const { account, both } = activeAccount()
+  const account = activeAccount()
   const filters = loadFilters(FILTERS)
   if (!account) console.log("Mailchimp is not set up, so nothing was synced")
   for (const problem of filters.problems) console.log(`${problem}, so nothing was synced`)
@@ -68,10 +68,10 @@ export function run() {
     store.set("lastRun", { ready: false, keys: Boolean(account), ranAt: new Date().toISOString(), problems: filters.problems })
     return
   }
-  store.set("lastRun", reconcile(account, both, filters))
+  store.set("lastRun", reconcile(account, filters))
 }
 
-function reconcile(account: Account, both: boolean, filters: Filters) {
+function reconcile(account: Account, filters: Filters) {
   const summary = accountSummary(account)
   const initiatives = all("initiative", { filters: filters.initiative })
   const people = all("person", {}) as Person[]
@@ -103,9 +103,6 @@ function reconcile(account: Account, both: boolean, filters: Filters) {
   const tags = listTags(account)
   const lists = []
   const problems: string[] = []
-  if (both) {
-    problems.push(`Keys are saved in both Mailchimp connections, so only "${account.connection}" was used. Remove the other.`)
-  }
   const totals = { members: 0, added: 0, removed: 0, left: 0, filtered: 0, flagged: 0, noEmail: 0 }
   for (const initiative of initiatives) {
     const entry = syncInitiative(account, tags, initiative, memberIds.get(initiative.id) || [], byPersonId, byEmail, outside)
