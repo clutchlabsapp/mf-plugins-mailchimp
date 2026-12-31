@@ -18,28 +18,11 @@ tag per Initiative.
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Connections | `mission-flow-plugin.json` | A Mailchimp API key, its data center, and the audience to use. Every call goes through the connection, so the key never sits in the plugin's code |
+| Connection | `mission-flow-plugin.json` | A Mailchimp API key for `api.mailchimp.com`, and the audience to use. Every call goes through the connection, so the key never sits in the plugin's code |
 | Logic | `logic/sync.ts`, `logic/mailchimp.ts` | Once a day: for each Initiative, find or make its tag, tag members who are missing, untag anyone marked **Do Not Contact** or who left, and tick the box for anyone Mailchimp shows as unsubscribed, cleaned, or archived |
 | Filters | `objects/syncFilter.json`, `logic/filters.ts` | **Sync filters**: conditions on People and on Initiatives, with the comparisons a view uses. Nothing is copied until there is at least one of each |
 | Screen | `logic/overview.ts` | **Mailchimp tags**: what the last run did, one row per Initiative, with people untagged for **Do Not Contact** counted apart from people untagged for leaving |
 | Tests | `tests/` | Use the plugin in a real MissionFlow, as staff would. See [its README](tests/README.md) |
-
-## Why there are two connections
-
-Mailchimp's address depends on the account's data center, the part of the API
-key after the dash: a key ending `-us6` is answered at `us6.api.mailchimp.com`.
-A MissionFlow connection lists the exact hosts its keys may go to, at most 10,
-with no wildcards. So the plugin has two:
-
-- **Mailchimp (data centers us1 to us10)**, id `mc_a`
-- **Mailchimp (data centers us11 to us20)**, id `mc_b`
-
-Save the key in the one that covers your key's ending, and leave the other
-empty. If both have keys, the job uses `mc_a` and the screen says so.
-
-A key from a data center past us20 fits neither. Add a third connection like
-the others, or, if MissionFlow comes to allow wildcard hosts such as
-`*.api.mailchimp.com`, replace the two with one.
 
 ## Setting it up
 
@@ -47,8 +30,7 @@ the others, or, if MissionFlow comes to allow wildcard hosts such as
    it in **Setup › Plugins** by the repository's address. Turn the plugin on.
 2. In Mailchimp, make an API key (**Profile › Extras › API keys**), and find
    the Audience ID (**Audience › Settings › Audience name and defaults**).
-3. On the plugin's row, open **Connections**. In the connection that covers
-   your key's data center, save the key, pick the data center, and type the
+3. On the plugin's row, open **Connections**, save the key, and type the
    Audience ID. Saving asks Mailchimp whose account the key belongs to and the
    audience's name, and the screen shows both, so you can see you're pointed at
    the right place.
@@ -143,7 +125,6 @@ a line for anything Mailchimp refused. The screen repeats the trouble under
 | --- | --- | --- |
 | A scheduled run has 30 seconds | MissionFlow | One call for all tags, and one read per Initiative, instead of one call per person |
 | 200 records per page | MissionFlow | Reads every page of Initiatives, people, and Participation |
-| 10 hosts per connection | MissionFlow | Two connections, for us1 to us20 |
 | 500 people per call | Mailchimp | Adds and tags in batches of 500 |
 | 1,000 results per page | Mailchimp | Reads one page of 1,000 per tag |
 

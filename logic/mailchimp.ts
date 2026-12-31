@@ -1,35 +1,23 @@
 import { connections, http } from "mission-flow"
 
-// Mailchimp's address depends on the account's data center, such as
-// us6.api.mailchimp.com. A connection may list only 10 hosts, so the plugin
-// has two: mc_a for us1 to us10, and mc_b for us11 to us20. The administrator
-// saves the key in the one that matches the end of their key.
-export const CONNECTIONS = ["mc_a", "mc_b"]
+// Every call goes to api.mailchimp.com, which answers for every account,
+// whatever its data center, so one connection with one host is enough.
+const API = "https://api.mailchimp.com/3.0"
+const CONNECTION = "mailchimp"
 
-export type Account = { connection: string; base: string; audienceId: string }
+export type Account = { audienceId: string }
 
-// The connection that has keys saved, or null. If both have keys, the first
-// is used and `both` says so, so the screen can warn.
-export function activeAccount(): { account: Account | null; both: boolean } {
-  const ready = CONNECTIONS.filter((id) => connections.get(id).ready)
-  if (ready.length === 0) return { account: null, both: false }
-  return { account: accountFor(ready[0], connections.get(ready[0]).settings), both: ready.length > 1 }
+// The account the saved key belongs to, or null when no key is saved.
+export function activeAccount(): Account | null {
+  const connection = connections.get(CONNECTION)
+  return connection.ready ? { audienceId: connection.settings.audienceId || "" } : null
 }
 
-function accountFor(connection: string, settings: { server?: string; audienceId?: string }): Account {
-  return {
-    connection,
-    base: `https://${settings.server}.api.mailchimp.com/3.0`,
-    audienceId: settings.audienceId || "",
-  }
-}
-
-// Every call goes through the account's connection, so MissionFlow adds the
-// key and the address may only be one of that connection's hosts. Each call
-// waits for its answer.
+// Every call goes through the connection, so MissionFlow adds the key and
+// the address may only be api.mailchimp.com. Each call waits for its answer.
 function call(account: Account, path: string, method: "GET" | "POST" = "GET", body?: object) {
-  const response = http.fetch(account.base + path, {
-    connection: account.connection,
+  const response = http.fetch(API + path, {
+    connection: CONNECTION,
     method,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
@@ -43,8 +31,8 @@ function call(account: Account, path: string, method: "GET" | "POST" = "GET", bo
 
 // Checks keys an administrator is about to save: the key works, and the
 // audience is in that account. Says whose account and which audience.
-export function checkKeys(connection: string) {
-  const account = accountFor(connection, connections.get(connection).settings)
+export function checkKeys() {
+  const account: Account = { audienceId: connections.get(CONNECTION).settings.audienceId || "" }
   if (!account.audienceId) throw new Error("Type the Audience ID")
   const me = call(account, "/?fields=account_id,account_name")
   const audience = call(account, `/lists/${encodeURIComponent(account.audienceId)}?fields=id,name`)

@@ -77,7 +77,7 @@ sentences.
 ## Testing the parts that need Mailchimp
 
 Saving keys asks for the administrator's password and a two-step code, and then
-the plugin calls `verify.mc_a()` or `verify.mc_b()`, which asks Mailchimp whether the key
+the plugin calls `verify.mailchimp()`, which asks Mailchimp whether the key
 works. A test with a made-up key therefore fails at that call, not at the
 button. To test a real sync you need a Mailchimp account of your own,
 whose key you pass in by hand, and a list you don't mind the plugin changing.

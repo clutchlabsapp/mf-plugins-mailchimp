@@ -49,7 +49,7 @@ export const overview = {
           type: "alert",
           tone: "warning",
           title: "Nothing has been copied to Mailchimp yet",
-          text: `Hi ${who}, the daily job needs a Mailchimp API key, and at least one People filter and one Initiative filter under Sync filters, before it can do anything. Open the plugin's Connections under Setup › Plugins and save it in the connection whose data centers include the end of your key, then run the job now under Setup › Scheduled jobs.`,
+          text: `Hi ${who}, the daily job needs a Mailchimp API key, and at least one People filter and one Initiative filter under Sync filters, before it can do anything. Open the plugin's Connections under Setup › Plugins and save the key and the Audience ID, then run the job now under Setup › Scheduled jobs.`,
         },
       ]
     }

@@ -17,15 +17,12 @@ const pluginRow = (page: Page) => page.locator('tbody tr', { hasText: PLUGIN.nam
 When('I open the plugin\'s connections', async ({ page }) => {
   await open(page, '/admin/plugins')
   await pluginRow(page).getByRole('button', { name: 'Connections' }).click()
-  await expect(page.getByText('API key', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('API key', { exact: true })).toBeVisible()
 })
 
-/** Mailchimp has more data centers than one connection may list hosts, so
- *  the plugin has two connections, and neither has keys yet. */
 Then('the plugin says its keys are not saved', async ({ page }) => {
-  await expect(page.getByText('until keys are saved')).toHaveCount(2)
-  await expect(page.getByText('us1.api.mailchimp.com', { exact: false }).first()).toBeVisible()
-  await expect(page.getByText('us11.api.mailchimp.com', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('until keys are saved')).toBeVisible()
+  await expect(page.getByText('api.mailchimp.com')).toBeVisible()
 })
 
 When('I turn the plugin off', async ({ page }) => {
