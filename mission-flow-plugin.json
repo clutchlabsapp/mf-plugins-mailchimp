@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "mcsync",
-  "name": "Mailchimp Tags",
+  "name": "Mailchimp Sync",
   "version": "1.0.0",
   "description": "Keeps one Mailchimp tag per Initiative in step with its members, and ticks \"Do Not Contact\" when Mailchimp has dropped someone.",
   "author": "MissionFlow",
@@ -55,7 +55,7 @@
   "screens": [
     {
       "id": "overview",
-      "title": "Mailchimp tags",
+      "title": "Mailchimp Sync",
       "audience": "admins"
     }
   ]
