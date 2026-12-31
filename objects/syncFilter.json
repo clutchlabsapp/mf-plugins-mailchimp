@@ -1,0 +1,152 @@
+{
+  "apiName": "brevosync__syncFilter",
+  "label": "Sync filter",
+  "labelPlural": "Sync filters",
+  "nameField": "name",
+  "description": "One condition on who or what the sync copies. Conditions on the same thing all have to match.",
+  "fields": [
+    {
+      "apiName": "name",
+      "label": "Filter Number",
+      "type": "autoNumber",
+      "defaultValue": "FIL-{0}"
+    },
+    {
+      "apiName": "appliesTo",
+      "label": "Applies to",
+      "type": "picklist",
+      "required": true,
+      "helpText": "People narrows who is copied. Initiatives narrows which Initiatives get a list.",
+      "picklistValues": [
+        {
+          "value": "person",
+          "label": "People",
+          "active": true
+        },
+        {
+          "value": "initiative",
+          "label": "Initiatives",
+          "active": true
+        }
+      ]
+    },
+    {
+      "apiName": "field",
+      "label": "Field",
+      "type": "text",
+      "required": true,
+      "helpText": "The field's label or API name, as on the record, such as Email, or Type for a person's personType."
+    },
+    {
+      "apiName": "operator",
+      "label": "Operator",
+      "type": "picklist",
+      "required": true,
+      "defaultValue": "eq",
+      "helpText": "The same comparisons a view's filters use.",
+      "picklistValues": [
+        {
+          "value": "eq",
+          "label": "Equals",
+          "active": true
+        },
+        {
+          "value": "ne",
+          "label": "Not equal to",
+          "active": true
+        },
+        {
+          "value": "lt",
+          "label": "Less than",
+          "active": true
+        },
+        {
+          "value": "lte",
+          "label": "At most",
+          "active": true
+        },
+        {
+          "value": "gt",
+          "label": "Greater than",
+          "active": true
+        },
+        {
+          "value": "gte",
+          "label": "At least",
+          "active": true
+        },
+        {
+          "value": "contains",
+          "label": "Contains",
+          "active": true
+        },
+        {
+          "value": "startsWith",
+          "label": "Starts with",
+          "active": true
+        },
+        {
+          "value": "includes",
+          "label": "Includes",
+          "active": true
+        },
+        {
+          "value": "isNull",
+          "label": "Is blank",
+          "active": true
+        },
+        {
+          "value": "notNull",
+          "label": "Is not blank",
+          "active": true
+        },
+        {
+          "value": "today",
+          "label": "Is today",
+          "active": true
+        },
+        {
+          "value": "thisWeek",
+          "label": "Is this week",
+          "active": true
+        },
+        {
+          "value": "thisMonth",
+          "label": "Is this month",
+          "active": true
+        },
+        {
+          "value": "thisYear",
+          "label": "Is this year",
+          "active": true
+        },
+        {
+          "value": "lastDays",
+          "label": "Is in the last … days",
+          "active": true
+        },
+        {
+          "value": "nextDays",
+          "label": "Is in the next … days",
+          "active": true
+        },
+        {
+          "value": "beforeToday",
+          "label": "Is before today",
+          "active": true
+        },
+        {
+          "value": "afterToday",
+          "label": "Is after today",
+          "active": true
+        }
+      ]
+    },
+    {
+      "apiName": "value",
+      "label": "Value",
+      "type": "text",
+      "helpText": "What to compare with. For a picklist, its label. For a checkbox, true or false. For Includes, separate values with commas. For the last or next … days, the number of days. Leave blank where the operator needs none."
+    }
+  ]
+}

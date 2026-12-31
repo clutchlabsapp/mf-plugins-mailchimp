@@ -12,6 +12,9 @@
     "records.read:person",
     "records.write:person"
   ],
+  "setup": {
+    "objects": ["objects/syncFilter.json"]
+  },
   "connections": [
     {
       "id": "brevo",
