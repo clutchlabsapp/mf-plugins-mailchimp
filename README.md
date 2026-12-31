@@ -28,9 +28,12 @@ several, so each Initiative gets a list of its own.
    account it belongs to, and the screen shows that account's name.
 4. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
 
-The job runs every day at 02:00, and an administrator can run it at any time
-with **Run now** under **Setup › Scheduled jobs**. The plugin's screen can't
-start it, because MissionFlow doesn't let screens use connections.
+An administrator controls when the job runs, under **Setup › Scheduled
+jobs**. It starts out daily at 02:00 in the organization's time zone.
+**Schedule** changes that to any interval and start time, such as every day at
+18:00 or every 6 hours. **Pause** stops it, and **Run now** syncs at once. The
+plugin's screen can't start it, because MissionFlow doesn't let screens use
+connections.
 
 Until the key is saved the job makes no calls at all and writes one line in the
 plugin's log: `Brevo is not set up, so nothing was synced`. The screen warns
