@@ -1,4 +1,4 @@
-# Mailchimp Tags: a sample MissionFlow plugin
+# Mailchimp Sync for MissionFlow
 
 Keeps one Mailchimp tag per Initiative in step with the people who belong to
 it, and ticks MissionFlow's **Do Not Contact** box when Mailchimp has stopped
