@@ -239,7 +239,7 @@ function query(side: SideFilters) {
 }
 
 // Both sides, and everything that stops a sync. With no filter on a side the
-// job would copy everyone, or every Initiative, so it copies nothing instead.
+// job would sync everyone, or every Initiative, so it syncs nothing instead.
 export function loadFilters(plugin: string) {
   const person = loadSide(plugin, "person")
   const initiative = loadSide(plugin, "initiative")

@@ -21,7 +21,7 @@ Feature: The daily job waits for a Mailchimp API key and the sync filters
     Then the plugin's log says 'Mailchimp is not set up, so nothing was synced'
     And the Do Not Contact box for "Ada Kim" is off
 
-  Scenario: The job copies nothing until the sync filters say who and what
+  Scenario: The job syncs nothing until the sync filters say who and what
     Given I am logged in as the administrator
     And the plugin is turned on
     When I run the plugin's scheduled job "sync" now

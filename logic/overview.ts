@@ -48,8 +48,8 @@ function lastRun(context: { user: { name: string } }) {
       {
         type: "alert",
         tone: "warning",
-        title: "Nothing was copied",
-        text: `Hi ${who}, the last run copied nothing, because of the filters above: ${(report.problems || []).join(". ")}. Once they are fixed, run the job now under Setup › Scheduled jobs, or wait for the next run.`,
+        title: "Nothing was synced",
+        text: `Hi ${who}, the last run synced nothing, because of the filters above: ${(report.problems || []).join(". ")}. Once they are fixed, run the job now under Setup › Scheduled jobs, or wait for the next run.`,
       },
     ]
   }
@@ -59,7 +59,7 @@ function lastRun(context: { user: { name: string } }) {
       {
         type: "alert",
         tone: "warning",
-        title: "Nothing has been copied to Mailchimp yet",
+        title: "Nothing has been synced to Mailchimp yet",
         text: `Hi ${who}, the daily job needs a Mailchimp API key, and at least one People filter and one Initiative filter above, before it can do anything. Open the plugin's Connections under Setup › Plugins and save the key and the Audience ID, then run the job now under Setup › Scheduled jobs.`,
       },
     ]
@@ -89,7 +89,7 @@ function lastRun(context: { user: { name: string } }) {
     },
     {
       type: "table",
-      empty: "No Initiatives to copy.",
+      empty: "No Initiatives to sync.",
       columns: [
         { key: "name", label: "Initiative" },
         { key: "members", label: "Members" },
