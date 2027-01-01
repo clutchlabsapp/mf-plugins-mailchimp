@@ -1,6 +1,7 @@
 Feature: Mailchimp Tags reports what the daily job did
 
-  The plugin's screen shows the last run of its daily job. Until an administrator
+  The plugin's screen holds the sync filters, a preview of who the next run
+  would sync, and the last run of its daily job. Until an administrator
   saves a Mailchimp API key, the job makes no calls at all, and the screen
   says so instead of numbers.
 
@@ -8,8 +9,12 @@ Feature: Mailchimp Tags reports what the daily job did
     Given I am logged in as the administrator
     And the plugin is turned on
     When I open the plugin's screen "overview"
-    Then I see the heading "Mailchimp tags"
-    And I see 'Nothing has been copied to Mailchimp yet'
+    Then I see the heading "Mailchimp Sync"
+    And I see 'Nothing has been synced to Mailchimp yet'
+    And I see the heading "Who and what is synced"
+    And I see the heading "Filters"
+    And I see the heading "Preview"
+    And I see the heading "The last run"
 
   Scenario: The plugin names the service it needs keys for
     Given I am logged in as the administrator
@@ -20,7 +25,7 @@ Feature: Mailchimp Tags reports what the daily job did
     Given I am logged in as the administrator
     And the plugin is turned on
     When I open the plugin's screen "overview"
-    Then I see the heading "Mailchimp tags"
+    Then I see the heading "Mailchimp Sync"
     When I turn the plugin off
     Then the plugin's screen "overview" is not there
     And the Scheduled jobs page doesn't list the plugin
