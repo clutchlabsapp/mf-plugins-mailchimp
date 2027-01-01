@@ -2,10 +2,10 @@
   "format": 1,
   "id": "mcsync",
   "name": "Mailchimp Sync",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "description": "Keeps one Mailchimp tag per Initiative in step with its members, and ticks \"Do Not Contact\" when Mailchimp has dropped someone.",
   "author": "MissionFlow",
-  "minMissionFlowVersion": "v2026.12.30",
+  "minMissionFlowVersion": "v2027.1.1",
   "permissions": [
     "records.read:initiative",
     "records.read:participation",
