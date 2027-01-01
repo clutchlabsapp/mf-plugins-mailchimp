@@ -64,6 +64,11 @@ When('I set the {word} filter logic to {string}', async ({ page }, side: string,
   await settle(page)
 })
 
+When('I change {word} filter {int}\'s field to {string}', async ({ page }, side: string, number: number, field: string) => {
+  await filterRow(page, side, number).getByLabel('Field').selectOption({ label: field })
+  await settle(page)
+})
+
 When('I remove {word} filter {int}', async ({ page }, side: string, number: number) => {
   await filterRow(page, side, number).getByLabel('Remove').check()
   await settle(page)
@@ -83,6 +88,13 @@ Then('filter {int} on {word} takes its value from a list with {string}', async (
   const box = filterRow(page, side, number).getByLabel('Value')
   expect(await box.evaluate((el) => el.tagName)).toBe('SELECT')
   await expect(box.locator('option', { hasText: new RegExp(`^${value}$`) })).toHaveCount(1)
+})
+
+Then('filter {int} on {word} has the operator {string} and no value', async ({ page }, number: number, side: string, operator: string) => {
+  const row = filterRow(page, side, number)
+  const chosen = row.getByLabel('Operator')
+  await expect(chosen.locator('option:checked')).toHaveText(operator)
+  await expect(row.getByLabel('Value')).toHaveValue('')
 })
 
 Then('filter {int} on {word} takes a date', async ({ page }, number: number, side: string) => {
@@ -109,7 +121,16 @@ Given('a custom {word} field on People called {string}', async ({ page }, type: 
 })
 
 /** A person with a type, made on the person's own form. */
-Given('a {string} called {string} with the email {string}', async ({ page }, type: string, name: string, email: string) => {
+Given('a {string} called {string} with the email {string}', ({ page }, type: string, name: string, email: string) =>
+  newPerson(page, type, name, email, false))
+
+/** MissionFlow wants an email or a phone, so a person with no email has a phone. */
+Given('a {string} called {string} with a phone but no email', ({ page }, type: string, name: string) => newPerson(page, type, name, '', false))
+
+Given('a {string} called {string} with the email {string}, marked Do Not Contact', ({ page }, type: string, name: string, email: string) =>
+  newPerson(page, type, name, email, true))
+
+async function newPerson(page: Page, type: string, name: string, email: string, doNotContact: boolean) {
   const [first, ...rest] = name.split(' ')
   await page.goto('/o/person/new')
   await page.waitForLoadState('networkidle')
@@ -117,11 +138,13 @@ Given('a {string} called {string} with the email {string}', async ({ page }, typ
   const box = (label: string) => form.locator('.field').filter({ has: page.locator('xpath=./label').filter({ hasText: new RegExp(`^\\s*${label}(\\s*[*?])*\\s*$`) }) })
   await box('First Name').locator('input').fill(first)
   await box('Last Name').locator('input').fill(rest.join(' '))
-  await box('Email').locator('input').fill(email)
+  if (email) await box('Email').locator('input').fill(email)
+  else await box('Phone').locator('input').fill('555-0100')
   await box('Type').locator('select').selectOption({ label: type })
+  if (doNotContact) await box('Do Not Contact').locator('input[type=checkbox]').check()
   await page.locator('.page-header').getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL(/\/o\/person\/[0-9a-f-]{36}$/i)
-})
+}
 
 // ---------- the preview ----------
 
