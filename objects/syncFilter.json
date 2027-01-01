@@ -3,7 +3,7 @@
   "label": "Sync filter",
   "labelPlural": "Sync filters",
   "nameField": "name",
-  "description": "One condition on who or what the sync copies. Edited on the plugin's screen, which builds each filter from the object's own fields, like a view's editor.",
+  "description": "One condition on who or what is synced. Edited on the plugin's screen, which builds each filter from the object's own fields, like a view's editor.",
   "showInNavigation": false,
   "fields": [
     {
@@ -17,7 +17,7 @@
       "label": "Applies to",
       "type": "picklist",
       "required": true,
-      "helpText": "People narrows who is copied. Initiatives narrows which Initiatives get a list.",
+      "helpText": "People narrows who is synced. Initiatives narrows which Initiatives get a list.",
       "picklistValues": [
         {
           "value": "person",

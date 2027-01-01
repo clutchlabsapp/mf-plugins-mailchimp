@@ -10,7 +10,7 @@ Feature: Brevo Lists reports what the daily job did
     And the plugin is turned on
     When I open the plugin's screen "overview"
     Then I see the heading "Brevo lists"
-    And I see 'Nothing has been copied to Brevo yet'
+    And I see 'Nothing has been synced to Brevo yet'
     And I see the heading "Who and what is synced"
     And I see the heading "Filters"
     And I see the heading "Preview"

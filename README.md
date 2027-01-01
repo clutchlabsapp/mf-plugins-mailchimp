@@ -3,7 +3,7 @@
 Keeps one Brevo list per Initiative in step with the people who belong to it,
 and ticks MissionFlow's **Do Not Contact** box when Brevo has blocked someone
 from email campaigns. The plugin adds two hidden objects, where the filters on its screen keep
-who and what is copied, and no fields. It works with the built-in **People**, **Initiatives**, and **Participation**, and the
+who and what is synced, and no fields. It works with the built-in **People**, **Initiatives**, and **Participation**, and the
 built-in **Do Not Contact** box on a person.
 
 It does what the Constant Contact Lists plugin does, the same way. Brevo, like
@@ -14,7 +14,7 @@ several, so each Initiative gets a list of its own.
 | --- | --- | --- |
 | Connection | `mission-flow-plugin.json` | One API key for `api.brevo.com`, sent in Brevo's `api-key` header, and an optional folder for new lists. Every call goes through the connection, so the key never sits in the plugin's code |
 | Logic | `logic/sync.ts`, `logic/brevo.ts` | Once a day, or when an administrator runs it: for each Initiative, find or make its list, add members who are missing, take off anyone marked **Do Not Contact** or who left, and tick the box for anyone Brevo has blocked |
-| Filters | `logic/filterEditor.ts`, `logic/filters.ts`, `objects/` | At the top of the screen: filters on People and on Initiatives, built like a view's, with filter logic and a live count, and a preview of who would be synced. Nothing is copied until there is at least one of each |
+| Filters | `logic/filterEditor.ts`, `logic/filters.ts`, `objects/` | At the top of the screen: filters on People and on Initiatives, built like a view's, with filter logic and a live count, and a preview of who would be synced. Nothing is synced until there is at least one of each |
 | Screen | `logic/overview.ts` | **Brevo lists**: the sync filters, then what the last run did, one row per Initiative, with people taken off for **Do Not Contact** counted apart from people taken off for leaving |
 | Tests | `tests/` | Use the plugin in a real MissionFlow, as staff would. See [its README](tests/README.md) |
 
@@ -28,7 +28,7 @@ several, so each Initiative gets a list of its own.
    to use the first folder in the account. Saving the key asks Brevo whose
    account it belongs to, and the screen shows that account's name.
 4. Add at least one People filter and one Initiative filter at the top of
-   the plugin's screen. See [Choosing who and what is copied](#choosing-who-and-what-is-copied).
+   the plugin's screen. See [Choosing who and what is synced](#choosing-who-and-what-is-synced).
 5. Run the job now under **Setup › Scheduled jobs**, or wait for the daily run.
 
 An administrator controls when the job runs, under **Setup › Scheduled
@@ -44,10 +44,10 @@ such as `Brevo is not set up, so nothing was synced` or
 `No People filter is set, so nothing was synced`. The screen warns instead of
 showing zeroes.
 
-## Choosing who and what is copied
+## Choosing who and what is synced
 
 The top of the plugin's screen holds the filters, built the way a view's
-filters are. There is a card for **People**, which narrows who is copied, and
+filters are. There is a card for **People**, which narrows who is synced, and
 one for **Initiatives**, which narrows which Initiatives get a list. In each:
 
 1. Click **Add a filter**. The row is numbered, like a view's filters.
@@ -83,12 +83,12 @@ Initiatives, and **Synced** says **Yes**, or why not: **No: no email** or
 **No: Do Not Contact**. It lists the first 50 by name, under a count of them
 all, so you can check the filters do what you meant before a run.
 
-For example, to copy volunteers with an email, to every Initiative that isn't
+For example, to sync volunteers with an email, to every Initiative that isn't
 cancelled: People gets **Type Equals Volunteer** and **Email Is not blank**,
-and Initiatives gets **Status Not equal to Cancelled**. To copy everyone, give
+and Initiatives gets **Status Not equal to Cancelled**. To sync everyone, give
 People a filter everyone meets, such as **Email Is not blank**.
 
-- Nothing is copied until each side has at least one filter, and every filter
+- Nothing is synced until each side has at least one filter, and every filter
   and the logic make sense. The card says which filter needs a look.
 - Only Initiatives the Initiative filters pick get a list. Lists of other
   Initiatives are left as they are.
