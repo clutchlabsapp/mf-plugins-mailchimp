@@ -13,16 +13,29 @@
     "records.write:person"
   ],
   "setup": {
-    "objects": ["objects/syncFilter.json"]
+    "objects": [
+      "objects/syncFilter.json",
+      "objects/syncLogic.json"
+    ]
   },
   "connections": [
     {
       "id": "brevo",
       "label": "Brevo",
-      "hosts": ["api.brevo.com"],
-      "auth": { "kind": "header", "header": "api-key", "token": "apiKey" },
+      "hosts": [
+        "api.brevo.com"
+      ],
+      "auth": {
+        "kind": "header",
+        "header": "api-key",
+        "token": "apiKey"
+      },
       "fields": [
-        { "key": "apiKey", "label": "API key", "secret": true },
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "secret": true
+        },
         {
           "key": "folderId",
           "label": "Folder ID",
@@ -34,9 +47,18 @@
   ],
   "logic": {
     "entry": "logic/index.ts",
-    "schedules": [{ "name": "sync", "every": "day" }]
+    "schedules": [
+      {
+        "name": "sync",
+        "every": "day"
+      }
+    ]
   },
   "screens": [
-    { "id": "overview", "title": "Brevo lists", "audience": "admins" }
+    {
+      "id": "overview",
+      "title": "Brevo lists",
+      "audience": "admins"
+    }
   ]
 }

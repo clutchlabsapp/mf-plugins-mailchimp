@@ -62,8 +62,10 @@ built from it.
 | --- | --- |
 | `features/overview.feature` | The screen and Connections panel before the keys are saved, turning the plugin off, and a volunteer |
 | `features/sync.feature` | The daily job with no keys or no usable filters: a log line for each, and nothing changes |
+| `features/filters.feature` | Building the sync filters on the screen: fields from the object, operators and values that suit them, filter logic, the live count |
 | `steps/mission-flow.ts` | What each sentence does. They suit any plugin |
 | `steps/brevo.ts` | Sentences about this plugin's screen, records and volunteers |
+| `steps/sync-filters.ts` | Sentences about the sync filters. The same in every mailing-list plugin |
 | `harness/build-image.ts`, `Dockerfile` | Make a MissionFlow image with the plugin installed, turned off |
 | `harness/fixtures.ts` | Starts a container from that image for each scenario, and removes it after |
 | `harness/plugin.ts` | Reads the plugin's `id` and name from its manifest |

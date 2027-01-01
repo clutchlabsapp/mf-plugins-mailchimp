@@ -1,5 +1,5 @@
 import { connections, records, store } from "mission-flow"
-import { type Filters, loadFilters } from "./filters"
+import { findAll as all, loadFilters, matching as pick } from "./filters"
 import {
   BATCH,
   type Contact,
@@ -34,29 +34,19 @@ type Entry = {
 // off because they no longer match the People filter. They are reported apart,
 // so a big number in one is easy to tell from a big number in another.
 
-// Reads every page of a record search, not just the first 200.
-function all(object: string, query: object = {}) {
-  const found = []
-  for (let page = 1; page <= 50; page += 1) {
-    const result = records.find(object, { ...query, pageSize: 200, page })
-    found.push(...result.records)
-    if (result.records.length === 0 || found.length >= result.total) break
-  }
-  return found
-}
-
 function emailOf(person: Person) {
   return (person.data.email || "").trim().toLowerCase()
 }
 
-// The plugin's own object, where an administrator keeps the sync filters.
-const FILTERS = "brevosync__syncFilter"
+// The plugin's id, which starts the names of its objects, where an
+// administrator keeps the sync filters.
+const PLUGIN = "brevosync"
 
 export function run() {
   // Nothing is synced until the key is saved and the filters say who and
   // what. Each missing piece gets a line in the log, and the screen lists them.
   const ready = connections.get("brevo").ready
-  const filters = loadFilters(FILTERS)
+  const filters = loadFilters(PLUGIN)
   if (!ready) console.log("Brevo is not set up, so nothing was synced")
   for (const problem of filters.problems) console.log(`${problem}, so nothing was synced`)
   if (!ready || filters.problems.length) {
@@ -66,13 +56,13 @@ export function run() {
   store.set("lastRun", reconcile(filters))
 }
 
-function reconcile(filters: Filters) {
+function reconcile(filters: ReturnType<typeof loadFilters>) {
   const account = accountSummary()
-  const initiatives = all("initiative", { filters: filters.initiative })
+  const initiatives = pick("initiative", filters.initiative) as { id: string; data: { name: string } }[]
   const people = all("person", {}) as Person[]
   // People who match the People filter. Everyone else is taken off every list
   // they are on, as if they had left the Initiative.
-  const matching = new Set(all("person", { filters: filters.person }).map((p) => p.id))
+  const matching = new Set(pick("person", filters.person).map((p) => p.id))
   const outside = new Set<string>()
   for (const person of people) {
     if (!matching.has(person.id) && emailOf(person)) outside.add(emailOf(person))
