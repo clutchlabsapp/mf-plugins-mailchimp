@@ -68,7 +68,8 @@ Feature: The sync filters are built like a view's filters
     And the plugin is turned on
     When I open the plugin's screen "overview"
     And I add a People filter on "Type"
-    Then the People filters say '"Type" needs a value to compare with'
+    Then the People filters say "Nothing is synced until this is fixed"
+    And the People filters say '"Type" needs a value to compare with'
     And the Initiatives filters say "No Initiative filter is set"
 
   Scenario: Removing a filter numbers the rest again
@@ -96,3 +97,43 @@ Feature: The sync filters are built like a view's filters
     Then the Preview says "1 of 1 person would be synced."
     And the Preview lists "Ada Kim" on "Spring Drive", synced "Yes"
     And the Preview doesn't list "Cy Park"
+
+  Scenario: Picking another field starts its operator and value over
+    Given I am logged in as the administrator
+    And the plugin is turned on
+    When I open the plugin's screen "overview"
+    And I add a People filter: "Type" "Equals" "Volunteer"
+    And I change People filter 1's field to "Email"
+    Then filter 1 on People has the operator "Equals" and no value
+    And filter 1 on People offers the operators "Equals, Not equal to, Contains, Starts with, Ends with, Is blank, Is not blank"
+
+  Scenario: The preview waits until both sides' filters make sense
+    Given I am logged in as the administrator
+    And the plugin is turned on
+    When I open the plugin's screen "overview"
+    Then the Preview says "once both sides' filters are set and make sense"
+    When I add a People filter: "Email" "Is not blank"
+    Then the Preview says "once both sides' filters are set and make sense"
+    When I add a Initiatives filter: "Status" "Not equal to" "Cancelled"
+    Then the Preview says "No one matches both sides now, so the next run would sync no one."
+
+  Scenario: The preview says why a member isn't synced
+    Given I am logged in as the administrator
+    And the plugin is turned on
+    And a "Volunteer" called "Ada Kim" with the email "ada.kim@example.com"
+    And a "Volunteer" called "Bo Lund" with a phone but no email
+    And a "Volunteer" called "Cal Diaz" with the email "cal.diaz@example.com", marked Do Not Contact
+    And a "Volunteer" called "Dee Moss" with the email "dee.moss@example.com"
+    And an Initiative called "Spring Drive" that is "Active"
+    And "Ada Kim" is "Registered" to "Spring Drive"
+    And "Bo Lund" is "Registered" to "Spring Drive"
+    And "Cal Diaz" is "Attended" to "Spring Drive"
+    And "Dee Moss" is "Declined" to "Spring Drive"
+    When I open the plugin's screen "overview"
+    And I add a People filter: "Type" "Equals" "Volunteer"
+    And I add a Initiatives filter: "Status" "Not equal to" "Cancelled"
+    Then the Preview says "1 of 3 people would be synced."
+    And the Preview lists "Ada Kim" on "Spring Drive", synced "Yes"
+    And the Preview lists "Bo Lund" on "Spring Drive", synced "No: no email"
+    And the Preview lists "Cal Diaz" on "Spring Drive", synced "No: Do Not Contact"
+    And the Preview doesn't list "Dee Moss"
