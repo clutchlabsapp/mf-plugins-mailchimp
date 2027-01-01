@@ -1,6 +1,6 @@
 Feature: The sync filters are built like a view's filters
 
-  The plugin's screen holds the filters that say who and what is copied. Each
+  The plugin's screen holds the filters that say who and what is synced. Each
   filter picks a field from the object's own fields, custom fields included,
   then an operator that suits the field, then a value in a box that suits it.
   Changes are saved as they're made, and the screen counts what the filters
@@ -80,3 +80,19 @@ Feature: The sync filters are built like a view's filters
     And I remove People filter 1
     Then the People filters have 1 rows
     And filter 1 on People takes its value from a list with "Volunteer"
+
+  Scenario: The preview lists who the next run would sync, from both sides
+    Given I am logged in as the administrator
+    And the plugin is turned on
+    And a "Volunteer" called "Ada Kim" with the email "ada.kim@example.com"
+    And a "Volunteer" called "Cy Park" with the email "cy.park@example.net"
+    And an Initiative called "Spring Drive" that is "Active"
+    And an Initiative called "Old Gala" that is "Cancelled"
+    And "Ada Kim" is "Registered" to "Spring Drive"
+    And "Cy Park" is "Registered" to "Old Gala"
+    When I open the plugin's screen "overview"
+    And I add a People filter: "Type" "Equals" "Volunteer"
+    And I add a Initiatives filter: "Status" "Not equal to" "Cancelled"
+    Then the Preview says "1 of 1 person would be synced."
+    And the Preview lists "Ada Kim" on "Spring Drive", synced "Yes"
+    And the Preview doesn't list "Cy Park"

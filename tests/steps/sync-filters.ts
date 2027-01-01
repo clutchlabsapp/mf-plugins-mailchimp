@@ -6,7 +6,7 @@ import { Given, Then, When } from '../harness/fixtures.ts'
 
 /** The card of one side of the filters: People or Initiatives. */
 const card = (page: Page, side: string) =>
-  page.locator('.plugin-screen .card', { has: page.locator('.card-title', { hasText: new RegExp(`^\\s*${side}\\s*$`) }) })
+  page.locator('.plugin-screen .card').filter({ has: page.locator(':scope > .card-body > .card-title', { hasText: new RegExp(`^\\s*${side}\\s*$`) }) })
 
 /** A filter's row on one side, by its number. */
 const filterRow = (page: Page, side: string, number: number) =>
@@ -121,4 +121,19 @@ Given('a {string} called {string} with the email {string}', async ({ page }, typ
   await box('Type').locator('select').selectOption({ label: type })
   await page.locator('.page-header').getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL(/\/o\/person\/[0-9a-f-]{36}$/i)
+})
+
+// ---------- the preview ----------
+
+Then('the Preview says {string}', async ({ page }, text: string) => {
+  await expect(card(page, 'Preview')).toContainText(text)
+})
+
+Then('the Preview lists {string} on {string}, synced {string}', async ({ page }, name: string, initiatives: string, synced: string) => {
+  const row = card(page, 'Preview').locator('tr', { hasText: name })
+  await expect(row.locator('td')).toContainText([name, initiatives, synced])
+})
+
+Then('the Preview doesn\'t list {string}', async ({ page }, name: string) => {
+  await expect(card(page, 'Preview').locator('tr', { hasText: name })).toHaveCount(0)
 })

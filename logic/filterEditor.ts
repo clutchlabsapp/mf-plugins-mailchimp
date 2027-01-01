@@ -18,8 +18,10 @@ import {
   type Side,
   countMatching,
   filterableFields,
+  findAll,
   kindOf,
   loadSide,
+  matching,
 } from "./filters"
 
 type Piece = Record<string, unknown>
@@ -27,6 +29,8 @@ type Event = { name: string; value: unknown }
 
 // How many records a lookup's list offers.
 const LOOKUP_CHOICES = 200
+// How many people the preview lists.
+const PREVIEW_ROWS = 50
 
 export function filterEditor(plugin: string) {
   const filterObject = `${plugin}__syncFilter`
@@ -34,14 +38,84 @@ export function filterEditor(plugin: string) {
 
   function pieces(): Piece[] {
     return [
-      { type: "heading", level: 2, text: "Who and what is copied" },
+      { type: "heading", level: 2, text: "Who and what is synced" },
       {
         type: "text",
         tone: "muted",
-        text: "Nothing is copied until each side has at least one filter. Pick a field, then how to compare it. Filters on a side must all match, unless its filter logic says otherwise, such as 1 AND (2 OR 3). Changes are saved as you make them, and the next run uses them.",
+        text: "Nothing is synced until each side has at least one filter. Pick a field, then how to compare it. Filters on a side must all match, unless its filter logic says otherwise, such as 1 AND (2 OR 3). Changes are saved as you make them, and the next run uses them.",
       },
-      ...SIDES.map(({ side, label }) => sideCard(side, label)),
+      {
+        type: "row",
+        children: [
+          { type: "card", title: "Filters", children: SIDES.map(({ side, label }) => sideCard(side, label)) },
+          preview(),
+        ],
+      },
     ]
+  }
+
+  // Who the next run would sync, from both sides' filters together: people
+  // the People filters pick who are on an Initiative the Initiative filters
+  // pick, and didn't decline it. So an administrator can check the filters
+  // do what they meant before a run.
+  function preview(): Piece {
+    const person = loadSide(plugin, "person")
+    const initiative = loadSide(plugin, "initiative")
+    if (person.problems.length || initiative.problems.length) {
+      return { type: "card", title: "Preview", children: [{ type: "text", tone: "muted", text: "The people the next run would sync show here, once both sides' filters are set and make sense." }] }
+    }
+    const initiatives = new Map(matching("initiative", initiative).map((i) => [i.id, String(i.data.name ?? "")]))
+    const people = new Map(matching("person", person).map((p) => [p.id, p]))
+    const on = new Map<string, Set<string>>()
+    for (const row of findAll("participation", {})) {
+      if (row.data.status === "declined") continue
+      const initiativeId = row.references.initiative && row.references.initiative.id
+      const personId = row.references.person && row.references.person.id
+      if (!initiativeId || !personId || !initiatives.has(initiativeId) || !people.has(personId)) continue
+      const names = on.get(personId) || new Set<string>()
+      names.add(initiatives.get(initiativeId)!)
+      on.set(personId, names)
+    }
+
+    // Someone with no email, or marked Do Not Contact, is a member but isn't
+    // synced: the run counts them apart, and the preview says why.
+    const rows = [...on.entries()]
+      .map(([id, names]) => {
+        const data = people.get(id)!.data
+        const email = String(data.email ?? "")
+        return {
+          id,
+          name: [data.firstName, data.lastName].filter(Boolean).join(" ") || email || id,
+          email,
+          initiatives: [...names].sort().join(", "),
+          synced: !email ? "No: no email" : data.doNotContact ? "No: Do Not Contact" : "Yes",
+        }
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+    const synced = rows.filter((r) => r.synced === "Yes").length
+    const summary =
+      rows.length === 0
+        ? "No one matches both sides now, so the next run would sync no one."
+        : `${synced} of ${rows.length} ${rows.length === 1 ? "person" : "people"} would be synced.${rows.length > PREVIEW_ROWS ? ` The first ${PREVIEW_ROWS} by name are shown.` : ""}`
+    return {
+      type: "card",
+      title: "Preview",
+      children: [
+        { type: "text", tone: "info", text: summary },
+        {
+          type: "table",
+          object: "person",
+          columns: [
+            { key: "name", label: "Name", link: true },
+            { key: "email", label: "Email" },
+            { key: "initiatives", label: "Initiatives" },
+            { key: "synced", label: "Synced" },
+          ],
+          rows: rows.slice(0, PREVIEW_ROWS),
+          empty: "No one yet.",
+        },
+      ],
+    }
   }
 
   function sideCard(side: Side, label: string): Piece {
@@ -51,7 +125,7 @@ export function filterEditor(plugin: string) {
     children.push({ type: "button", label: "Add a filter", onClick: side === "person" ? "addPersonFilter" : "addInitiativeFilter" })
     children.push({ type: "input", name: `logic:${side}`, label: "Filter logic", inputType: "text", value: filters.logic, onChange: "changeLogic" })
     if (filters.problems.length) {
-      children.push({ type: "alert", tone: "warning", title: "Nothing is copied until this is fixed", text: filters.problems.join(". ") + "." })
+      children.push({ type: "alert", tone: "warning", title: "Nothing is synced until this is fixed", text: filters.problems.join(". ") + "." })
     } else {
       const count = countMatching(side, filters)
       const noun = side === "person" ? (count === 1 ? "person matches" : "people match") : count === 1 ? "Initiative matches" : "Initiatives match"
