@@ -14,7 +14,7 @@ several, so each Initiative gets a list of its own.
 | --- | --- | --- |
 | Connection | `mission-flow-plugin.json` | One API key for `api.brevo.com`, sent in Brevo's `api-key` header, and an optional folder for new lists. Every call goes through the connection, so the key never sits in the plugin's code |
 | Logic | `logic/sync.ts`, `logic/brevo.ts` | Once a day, or when an administrator runs it: for each Initiative, find or make its list, add members who are missing, take off anyone marked **Do Not Contact** or who left, and tick the box for anyone Brevo has blocked |
-| Filters | `logic/filterEditor.ts`, `logic/filters.ts`, `objects/` | At the top of the screen: filters on People and on Initiatives, built like a view's, with filter logic and a live count. Nothing is copied until there is at least one of each |
+| Filters | `logic/filterEditor.ts`, `logic/filters.ts`, `objects/` | At the top of the screen: filters on People and on Initiatives, built like a view's, with filter logic and a live count, and a preview of who would be synced. Nothing is copied until there is at least one of each |
 | Screen | `logic/overview.ts` | **Brevo lists**: the sync filters, then what the last run did, one row per Initiative, with people taken off for **Do Not Contact** counted apart from people taken off for leaving |
 | Tests | `tests/` | Use the plugin in a real MissionFlow, as staff would. See [its README](tests/README.md) |
 
@@ -75,6 +75,13 @@ the rest are numbered again. Under the filters, **Filter logic** says how they
 combine, as in a view: `1 AND (2 OR 3)`, with `NOT` too. Left blank, every
 filter must match. The card counts how many records the filters pick now, as a
 view's preview does, or says what needs fixing.
+
+Beside the filters, **Preview** lists who the next run would sync, from both
+sides together: people the People filters pick who are on an Initiative the
+Initiative filters pick, and didn't decline it. Each row shows the person's
+Initiatives, and **Synced** says **Yes**, or why not: **No: no email** or
+**No: Do Not Contact**. It lists the first 50 by name, under a count of them
+all, so you can check the filters do what you meant before a run.
 
 For example, to copy volunteers with an email, to every Initiative that isn't
 cancelled: People gets **Type Equals Volunteer** and **Email Is not blank**,
