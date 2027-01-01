@@ -28,35 +28,12 @@ Feature: The daily job waits for a Mailchimp API key and the sync filters
     Then the plugin's log says 'No People filter is set, so nothing was synced'
     And the plugin's log says 'No Initiative filter is set, so nothing was synced'
 
-  Scenario: A filter on a field that isn't there stops the sync
+  Scenario: With filters that make sense, only the keys are missing
     Given I am logged in as the administrator
     And the plugin is turned on
-    When I create a new SyncFilter:
-      | Applies to | People          |
-      | Field      | Favourite Color |
-      | Operator   | Equals          |
-      | Value      | Blue            |
-    And I run the plugin's scheduled job "sync" now
-    Then the plugin's log says 'there is no field called "Favourite Color", so nothing was synced'
-
-  Scenario: Filters by a field's label and a picklist's label are understood
-    Given I am logged in as the administrator
-    And the plugin is turned on
-    When I create a new SyncFilter for every one of these:
-      | Applies to  | Field       | Operator     | Value     |
-      | People      | Type        | Equals       | Volunteer |
-      | People      | Email       | Is not blank |           |
-      | Initiatives | Status      | Not equal to | Cancelled |
+    When I open the plugin's screen "overview"
+    And I add a People filter: "Email" "Is not blank"
+    And I add a Initiatives filter: "Status" "Not equal to" "Cancelled"
     And I run the plugin's scheduled job "sync" now
     Then the plugin's log says 'Mailchimp is not set up, so nothing was synced'
     And the plugin's log doesn't mention 'filter'
-
-  Scenario: A comparison that doesn't suit its field stops the sync
-    Given I am logged in as the administrator
-    And the plugin is turned on
-    When I create a new SyncFilter for every one of these:
-      | Applies to  | Field    | Operator     | Value     |
-      | People      | Email    | Is today     |           |
-      | Initiatives | Status   | Not equal to | Cancelled |
-    And I run the plugin's scheduled job "sync" now
-    Then the plugin's log says 'MissionFlow refused the People filters'

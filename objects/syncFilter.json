@@ -3,7 +3,8 @@
   "label": "Sync filter",
   "labelPlural": "Sync filters",
   "nameField": "name",
-  "description": "One condition on who or what the sync copies. Conditions on the same thing all have to match.",
+  "description": "One condition on who or what the sync copies. Edited on the plugin's screen, which builds each filter from the object's own fields, like a view's editor.",
+  "showInNavigation": false,
   "fields": [
     {
       "apiName": "name",
@@ -31,11 +32,16 @@
       ]
     },
     {
+      "apiName": "position",
+      "label": "Position",
+      "type": "number",
+      "helpText": "The filter's number in the filter logic, among the filters on the same side."
+    },
+    {
       "apiName": "field",
       "label": "Field",
       "type": "text",
-      "required": true,
-      "helpText": "The field's label or API name, as on the record, such as Email, or Type for a person's personType."
+      "helpText": "The API name of the field the filter compares."
     },
     {
       "apiName": "operator",
@@ -43,7 +49,6 @@
       "type": "picklist",
       "required": true,
       "defaultValue": "eq",
-      "helpText": "The same comparisons a view's filters use.",
       "picklistValues": [
         {
           "value": "eq",
@@ -83,6 +88,11 @@
         {
           "value": "startsWith",
           "label": "Starts with",
+          "active": true
+        },
+        {
+          "value": "endsWith",
+          "label": "Ends with",
           "active": true
         },
         {
@@ -146,7 +156,7 @@
       "apiName": "value",
       "label": "Value",
       "type": "text",
-      "helpText": "What to compare with. For a picklist, its label. For a checkbox, true or false. For Includes, separate values with commas. For the last or next … days, the number of days. Leave blank where the operator needs none."
+      "helpText": "What to compare with: a picklist's stored value, a record's id for a lookup, a date as YYYY-MM-DD, true or false for a checkbox, or a number of days."
     }
   ]
 }

@@ -14,7 +14,8 @@
   ],
   "setup": {
     "objects": [
-      "objects/syncFilter.json"
+      "objects/syncFilter.json",
+      "objects/syncLogic.json"
     ]
   },
   "connections": [

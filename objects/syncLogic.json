@@ -1,0 +1,40 @@
+{
+  "apiName": "mcsync__syncLogic",
+  "label": "Sync filter logic",
+  "labelPlural": "Sync filter logic",
+  "nameField": "name",
+  "description": "How the filters on one side combine, such as 1 AND (2 OR 3). Edited on the plugin's screen, which builds each filter from the object's own fields, like a view's editor.",
+  "showInNavigation": false,
+  "fields": [
+    {
+      "apiName": "name",
+      "label": "Logic Number",
+      "type": "autoNumber",
+      "defaultValue": "LOG-{0}"
+    },
+    {
+      "apiName": "appliesTo",
+      "label": "Applies to",
+      "type": "picklist",
+      "required": true,
+      "picklistValues": [
+        {
+          "value": "person",
+          "label": "People",
+          "active": true
+        },
+        {
+          "value": "initiative",
+          "label": "Initiatives",
+          "active": true
+        }
+      ]
+    },
+    {
+      "apiName": "logic",
+      "label": "Filter logic",
+      "type": "text",
+      "helpText": "Filter numbers with AND, OR and brackets. Blank means every filter must match."
+    }
+  ]
+}

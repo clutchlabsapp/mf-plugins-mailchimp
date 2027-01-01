@@ -8,7 +8,7 @@ Feature: Mailchimp Tags reports what the daily job did
     Given I am logged in as the administrator
     And the plugin is turned on
     When I open the plugin's screen "overview"
-    Then I see the heading "Mailchimp tags"
+    Then I see the heading "Mailchimp Sync"
     And I see 'Nothing has been copied to Mailchimp yet'
 
   Scenario: The plugin names the service it needs keys for
@@ -20,7 +20,7 @@ Feature: Mailchimp Tags reports what the daily job did
     Given I am logged in as the administrator
     And the plugin is turned on
     When I open the plugin's screen "overview"
-    Then I see the heading "Mailchimp tags"
+    Then I see the heading "Mailchimp Sync"
     When I turn the plugin off
     Then the plugin's screen "overview" is not there
     And the Scheduled jobs page doesn't list the plugin
